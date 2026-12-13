@@ -6,7 +6,7 @@ on:
     branches: [ "main", "master" ]
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -45,7 +45,7 @@ jobs:
 
       - name: Build debug APK
         working-directory: ${{ steps.project.outputs.dir }}
-        run: gradle assembleDebug --stacktrace
+        run: gradle assembleDebug --stacktrace -PverCode=${{ github.run_number }}
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
@@ -54,3 +54,15 @@ jobs:
           path: ${{ steps.project.outputs.dir }}/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
+
+      - name: Publish GitHub Release (for in-app update)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VER="1.0.${{ github.run_number }}"
+          cp "${{ steps.project.outputs.dir }}/app/build/outputs/apk/debug/app-debug.apk" "SmartBrowserAI-v${VER}.apk"
+          gh release create "v${VER}" "SmartBrowserAI-v${VER}.apk" \
+            --repo "${{ github.repository }}" \
+            --title "Smart Browser AI v${VER}" \
+            --notes "자동 빌드 v${VER}" \
+            --latest
