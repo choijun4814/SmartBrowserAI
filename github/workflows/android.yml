@@ -1,0 +1,7 @@
+SmartBrowserAI
+ ├── app
+ ├── build.gradle.kts
+ ├── settings.gradle.kts
+ └── .github
+      └── workflows
+           └── android.yml
