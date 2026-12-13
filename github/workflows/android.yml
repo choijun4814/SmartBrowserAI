@@ -15,12 +15,19 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Find project folder
+      - name: Unzip project
         id: project
         run: |
-          file=$(find . -name settings.gradle.kts -not -path './.git/*' | head -n 1)
+          shopt -s nullglob
+          zips=(*.zip)
+          if [ ${#zips[@]} -ne 1 ]; then
+            echo "::error::저장소 최상단에 zip 파일이 1개만 있어야 합니다. (현재 ${#zips[@]}개)"
+            exit 1
+          fi
+          unzip -q "${zips[0]}" -d _src
+          file=$(find _src -name settings.gradle.kts | head -n 1)
           if [ -z "$file" ]; then
-            echo "::error::settings.gradle.kts 파일이 없습니다. 압축을 푼 내용을 업로드했는지 확인하세요."
+            echo "::error::zip 안에 settings.gradle.kts 파일이 없습니다."
             exit 1
           fi
           echo "dir=$(dirname "$file")" >> "$GITHUB_OUTPUT"
